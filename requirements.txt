@@ -1,0 +1,6 @@
+# Input to 3DS - Mac App
+# Não requer bibliotecas externas
+
+# (opcional para futuras versões)
+# pynput
+# pygame
