@@ -1,0 +1,47 @@
+name: Build macOS App (DMG)
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install pyinstaller
+
+      - name: Build .app with PyInstaller
+        run: |
+          cd app
+          pyinstaller --windowed --name "InputTo3DS" main.py
+
+      - name: Install create-dmg
+        run: |
+          brew install create-dmg
+
+      - name: Create DMG
+        run: |
+          create-dmg \
+            --volname "InputTo3DS" \
+            --window-pos 200 120 \
+            --window-size 600 300 \
+            --app-drop-link 400 120 \
+            InputTo3DS.dmg \
+            app/dist/InputTo3DS.app
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InputTo3DS-macos-dmg
+          path: InputTo3DS.dmg
